@@ -36,6 +36,7 @@ variable "dash0_traces_enabled" {
 # Only evaluated (and the statefile only required) when Dash0 is on. CONTRACT with 35-dash0:
 #   otlp_grpc_endpoint, dataset - Alloy destination URL (with scheme/port) and dataset slug
 #   ingest_token (sensitive)    - dataset-scoped bearer token
+#   frontend_hostname           - hostname of the Dash0 frontend variant
 data "terraform_remote_state" "dash0" {
   count   = var.dash0_enabled ? 1 : 0
   backend = "local"

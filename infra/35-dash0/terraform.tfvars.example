@@ -15,5 +15,5 @@ dash0_auth_token = "dash0_sk_..."
 # dash0_dataset            = "spyglass"
 
 # Fallback only: if minting the Web SDK's public token through the provider fails on the first
-# apply, create a public token by hand (allowed domain shop-dash0.rottlr.de) and set it here.
+# apply, create a public token by hand (allowed domain = dash0_frontend_hostname) and set it here.
 # dash0_web_sdk_token = "dash0_pk_..."

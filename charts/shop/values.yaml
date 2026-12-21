@@ -288,12 +288,13 @@ browserloop:
 # DASH0_ENABLED=true. Everything for it lives in templates/dash0-*.yaml.
 dash0Frontend:
   enabled: false
-  hostname: shop-dash0.rottlr.de
   # The variant is the same application as the Faro one, so it carries the same service
   # identity (the frontend's SDK sets it in the browser; the annotation names the pod's logs).
   serviceName: spyglass-frontend
-  # Dash0 OTLP/HTTP ingress base URL and the public (dash0_pk_) token; deploy-shop.sh fills both
-  # from 35-dash0 outputs. The chart fails to render if the variant is enabled without them.
+  # Hostname (40-platform output, which takes it from 35-dash0's `dash0_frontend_hostname`), Dash0
+  # OTLP/HTTP ingress base URL and the public (dash0_pk_) token; deploy-shop.sh fills all of them
+  # from tofu outputs. The chart fails to render if the variant is enabled without them.
+  hostname: ""
   endpoint: ""
   authToken: ""
   dataset: ""
