@@ -24,8 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # ubuntu-latest runner images ship shellcheck preinstalled — no setup
-      # action needed for a check this cheap.
-      - run: shellcheck scripts/*.sh
+      # action needed for a check this cheap. `-x` follows the scripts'
+      # `source` of scripts/lib/ (via their `source-path=SCRIPTDIR`
+      # directives), so variables the helper sets are not flagged as unset.
+      - run: shellcheck -x scripts/*.sh scripts/lib/*.sh
 
   helm-lint:
     runs-on: ubuntu-latest
