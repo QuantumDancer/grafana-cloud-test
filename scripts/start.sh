@@ -18,6 +18,24 @@ case "${DASH0_ENABLED:-false}" in
     ;;
 esac
 
+# DASH0_OPERATOR: session-only Dash0 operator beside Alloy (ticket #10), off by default. Only
+# meaningful together with DASH0_ENABLED=true; it takes pod logs, Kubernetes metrics and events
+# away from Alloy's Dash0 path.
+case "${DASH0_OPERATOR_ENABLED:-false}" in
+  true)
+    if [[ "$TF_VAR_dash0_enabled" != "true" ]]; then
+      echo "ERROR: DASH0_OPERATOR_ENABLED=true needs DASH0_ENABLED=true." >&2
+      exit 1
+    fi
+    export TF_VAR_dash0_operator_enabled=true
+    ;;
+  false) export TF_VAR_dash0_operator_enabled=false ;;
+  *)
+    echo "ERROR: DASH0_OPERATOR_ENABLED must be 'true' or 'false' (got '${DASH0_OPERATOR_ENABLED}')." >&2
+    exit 1
+    ;;
+esac
+
 for component in "$repo_root"/infra/*/; do
   name="$(basename "$component")"
   # DASH0: skip the optional component unless the switch is on.

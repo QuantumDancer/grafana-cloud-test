@@ -18,6 +18,24 @@ case "${DASH0_ENABLED:-false}" in
     ;;
 esac
 
+# DASH0_OPERATOR: session-only Dash0 operator beside Alloy (ticket #10), off by default. Only
+# meaningful together with DASH0_ENABLED=true; it takes pod logs, Kubernetes metrics and events
+# away from Alloy's Dash0 path.
+case "${DASH0_OPERATOR_ENABLED:-false}" in
+  true)
+    if [[ "$TF_VAR_dash0_enabled" != "true" ]]; then
+      echo "ERROR: DASH0_OPERATOR_ENABLED=true needs DASH0_ENABLED=true." >&2
+      exit 1
+    fi
+    export TF_VAR_dash0_operator_enabled=true
+    ;;
+  false) export TF_VAR_dash0_operator_enabled=false ;;
+  *)
+    echo "ERROR: DASH0_OPERATOR_ENABLED must be 'true' or 'false' (got '${DASH0_OPERATOR_ENABLED}')." >&2
+    exit 1
+    ;;
+esac
+
 # How long a full teardown is expected to need. Measured 2026-08-07, but only across the
 # AWS layers with the cluster already drained: EKS control plane 3m, NAT gateway 50s, ~6m
 # end to end. A teardown from a fully live stack is meaningfully slower — it also unwinds
