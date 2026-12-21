@@ -13,7 +13,7 @@ resource "helm_release" "cloudnative_pg" {
   name       = "cloudnative-pg"
   repository = "https://cloudnative-pg.github.io/charts"
   chart      = "cloudnative-pg"
-  version    = "0.29.0" # operator 1.30.0, supports PostgreSQL 14-18; verified via `helm search repo cnpg/cloudnative-pg`
+  version    = "0.30.0" # operator 1.31.0, supports PostgreSQL 15-19; verified via `helm search repo cnpg/cloudnative-pg`
   namespace  = "cnpg-system"
 
   create_namespace = true

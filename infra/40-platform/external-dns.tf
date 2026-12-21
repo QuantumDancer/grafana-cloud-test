@@ -24,7 +24,7 @@ resource "helm_release" "external_dns" {
   name       = "external-dns"
   repository = "https://kubernetes-sigs.github.io/external-dns/"
   chart      = "external-dns"
-  version    = "1.21.1" # latest as of 2026-08; verified via `helm search repo external-dns/external-dns`
+  version    = "1.24.0" # latest as of 2026-12; verified via `helm search repo external-dns/external-dns`
   namespace  = kubernetes_namespace_v1.external_dns.metadata[0].name
 
   values = [
@@ -50,6 +50,9 @@ resource "helm_release" "external_dns" {
       # creates so it can tell its own records apart from any others in the zone on cleanup.
       domainFilters = ["rottlr.de"]
       txtOwnerId    = local.cluster_name
+      # Required since chart 1.22 (it used to default to this). upsert-only never deletes
+      # records, so a misconfigured source can't wipe the zone.
+      policy = "upsert-only"
     })
   ]
 }

@@ -13,7 +13,7 @@ resource "helm_release" "k8s_monitoring" {
   name       = "k8s-monitoring"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "k8s-monitoring"
-  version    = "4.3.2" # latest v4 as of 2026-08; verified via `helm search repo grafana/k8s-monitoring`
+  version    = "4.6.4" # latest v4 as of 2026-12; verified via `helm search repo grafana/k8s-monitoring`
   namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
 
   values = [
