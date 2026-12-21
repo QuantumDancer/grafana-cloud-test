@@ -65,3 +65,15 @@ frontend and load generator would collapse into a single `service_name="spyglass
 
 The `telemetry.rottlr.de/` domain is a placeholder for the real platform's own; the point is that it
 is not the collector vendor's.
+
+## Addendum: more than one observability backend
+
+With a second observability backend in a backend comparison, the rule is restated per backend:
+**each observability backend receives each signal through exactly one path.** Alloy fanning the
+same signal out to Grafana Cloud and Dash0 satisfies it, because each backend gets one copy. A
+second collector that a vendor ships, such as the Dash0 operator, does not satisfy it while
+Alloy is still fanning the same signal out to that vendor: the vendor then receives every log
+line twice, in two shapes, and as the main text explains, nothing on either side detects that.
+So when a vendor's own collector takes over a signal, that signal is switched off in Alloy's
+destination for that vendor (per-signal `logs.enabled` / `metrics.enabled`). The vendor's
+auto-instrumentation stays off for any workload that already carries an OTel SDK.
