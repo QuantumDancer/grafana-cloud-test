@@ -2,7 +2,7 @@
 
 Scores: F1 to F4 (does a curated or hand-made dashboard show them). Back to the [index](README.md).
 
-## 1. What each backend offers
+## 1. What each observability backend offers
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|

@@ -4,7 +4,7 @@ Scores: F5, F6, and F3 as seen from the browser. Back to the [index](README.md).
 
 **Completes only after the Dash0 frontend variant has run** (#7). Every Dash0 cell here is TODO(dash0-live) until then.
 
-## 1. What each backend offers
+## 1. What each observability backend offers
 
 | Capability | Grafana Cloud (Faro, `shop.rottlr.de`) | Dash0 (Web SDK, own hostname) |
 |---|---|---|
@@ -53,7 +53,7 @@ GC: Frontend Observability app `spyglass` (id 8662) exists with CORS origin `htt
 
 - No React error-boundary or router integration for Dash0 (virtual page views from the History API only).
 - Grafana's source-map upload service: TODO(dash0-live) to check whether Dash0 deobfuscates at all.
-- Neither backend gives usable geolocation (index caveat).
+- Neither observability backend gives usable geolocation (index caveat).
 
 ## 4. Onboarding effort
 

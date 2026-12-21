@@ -21,6 +21,13 @@ output "ingest_token" {
   sensitive   = true
 }
 
+# The one place the variant's hostname is written (variable default). 40-platform reads it for
+# the Certificate and the DNS name, and passes it on to deploy-shop.sh.
+output "frontend_hostname" {
+  description = "Hostname of the Dash0 frontend variant."
+  value       = var.dash0_frontend_hostname
+}
+
 # Consumed by scripts/deploy-shop.sh for the Dash0 frontend variant (#7). The endpoint is the
 # existing `otlp_http_endpoint`; deploy-shop.sh refuses to deploy the variant if either is empty.
 output "web_sdk_token" {

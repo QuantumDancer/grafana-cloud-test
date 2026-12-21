@@ -2,7 +2,7 @@
 
 Written record of the [Backend comparison](../../GLOSSARY.md) (spec #4, ticket #8): the same Shop, the
 same telemetry and the same planted faults, fed to two observability backends at once, and how each one
-surfaces them. Grafana Cloud is the primary backend; Dash0 is the one being evaluated.
+surfaces them. Grafana Cloud is the primary observability backend; Dash0 is the one compared against it.
 
 Window: 2026-12-21 to 2026-12-27. The Dash0 trial ends 2027-01-04.
 
@@ -55,10 +55,10 @@ this note set uses the code's own naming for F5 and F6 (`planted fault #1` and `
 
 ## Method
 
-1. Both backends receive the same signals from the same Alloy (`DASH0_ENABLED=true scripts/start.sh`,
+1. Both observability backends receive the same signals from the same Alloy (`DASH0_ENABLED=true scripts/start.sh`,
    then `scripts/deploy-shop.sh`). Grafana Cloud takes the Faro frontend variant, Dash0 takes the Dash0 Web SDK
    variant on its own hostname. Each variant has its own browser loop running the same script.
-2. For each fault, in each backend, find where it shows up with the shortest path (a curated view first,
+2. For each fault, in each observability backend, find where it shows up with the shortest path (a curated view first,
    then raw query). Record the place, the click path or the query, and how long after the fault started the
    signal was noticeable. The agent fills what a query can answer (is it surfaced, as which attribute or metric).
    The operator fills what only eyes can answer (is it *obvious*, how many clicks).
@@ -91,7 +91,7 @@ the fault unprompted. For F4 it is the time to the first restart. Faults that de
 - **Dash0 receives DB Observability log lines.** k8s-monitoring has no per-integration signal split, so the
   `database_observability.postgres` log stream also goes to Dash0 (#6). It is noise on the Dash0 side, not a feature.
 - **F1 is nearly invisible by design flaw**, in both products (1000-row table).
-- **Deploy-time identity.** Service identity is `spyglass-backend` / `spyglass-frontend` in both backends, but the Dash0
+- **Deploy-time identity.** Service identity is `spyglass-backend` / `spyglass-frontend` in both observability backends, but the Dash0
   frontend variant runs on its own hostname, so URLs differ.
 
 ## Sources

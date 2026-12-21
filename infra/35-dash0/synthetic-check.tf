@@ -1,15 +1,18 @@
 # Dash0 counterpart of the Grafana Cloud `shop-health` check
 # (30-grafana-cloud/synthetic-monitoring.tf): GET the Shop's health endpoint every 5 minutes,
-# assert HTTP 200. Created and destroyed with the session like the rest of this component.
+# assert a 2xx response. Created and destroyed with the session like the rest of this component.
 #
-# The Grafana check hard-codes its target and no shared source exists today, so this repeats it:
-# keep the two URLs in sync.
+# The Grafana check hard-codes its target and no shared source exists today, so this repeats it.
+# TODO: derive both URLs from one source (a shared variable or a 10-network/40-platform output)
+# instead of keeping them in sync by hand.
+#
+# Kept on equal terms with the Grafana check (plain GET, no trace propagation, any 2xx accepted,
+# two European probes), so the comparison measures the products and not the check settings.
 #
 # Deliberate differences from the Grafana check:
-# - One location (`de-frankfurt`, id taken from the provider docs) instead of Frankfurt + Paris.
-#   Dash0 documents no list of location ids and no Paris equivalent was verified, and a wrong id
-#   would fail the apply. Query GET /api/synthetic-checks/locations with the admin token to pick
-#   a second one.
+# - `be-brussels` instead of Paris: Dash0 has no Paris location. Valid ids (GET
+#   /api/synthetic-checks/locations, verified on #9): be-brussels, uk-london, de-frankfurt,
+#   us-oregon, us-north-virginia, au-melbourne. Brussels is the closest to Paris.
 # - No `retries` block, since the Grafana check does not retry either.
 # - Dash0 only supports HTTP checks, so Grafana's browser check (`shop-homepage-browser`) has no
 #   counterpart here (spec #4 comparison note).
@@ -40,17 +43,23 @@ resource "dash0_synthetic_check" "shop_health" {
             tls:
               allowInsecure: false
             tracing:
-              addTracingHeaders: true
+              addTracingHeaders: false
           assertions:
             criticalAssertions:
+              # Grafana's default: any 2xx passes. Both assertions must hold.
               - kind: status_code
                 spec:
                   value: "200"
-                  operator: is
+                  operator: gte
+              - kind: status_code
+                spec:
+                  value: "300"
+                  operator: lt
       schedule:
         interval: 5m
         locations:
           - de-frankfurt
+          - be-brussels
         strategy: all_locations
   YAML
 }

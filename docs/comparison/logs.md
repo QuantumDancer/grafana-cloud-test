@@ -2,7 +2,7 @@
 
 Scores: F3, F4. Back to the [index](README.md).
 
-## 1. What each backend offers
+## 1. What each observability backend offers
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|

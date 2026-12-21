@@ -8,17 +8,12 @@
 # truth that could drift from infra/40-platform and infra/30-grafana-cloud.
 set -euo pipefail
 
-# DASH0: optional second observability backend (spec #4), off by default. When on, also deploys
-# the Dash0 frontend variant and its browser loop from the 35-dash0 outputs.
-case "${DASH0_ENABLED:-false}" in
-  true | false) dash0_enabled="${DASH0_ENABLED:-false}" ;;
-  *)
-    echo "ERROR: DASH0_ENABLED must be 'true' or 'false' (got '${DASH0_ENABLED}')." >&2
-    exit 1
-    ;;
-esac
-
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# DASH0: also deploys the Dash0 frontend variant and its browser loop from the 35-dash0 outputs.
+# shellcheck source=lib/dash0-switches.sh source-path=SCRIPTDIR
+source "${repo_root}/scripts/lib/dash0-switches.sh"
+dash0_enabled="$TF_VAR_dash0_enabled"
 release_name="spyglass"
 namespace="shop"
 

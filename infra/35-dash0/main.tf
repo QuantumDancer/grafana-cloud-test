@@ -34,8 +34,9 @@ resource "dash0_auth_token" "ingest" {
 # Public (dash0_pk_) token for the Dash0 frontend variant's Web SDK (#7). It ships in the page's
 # runtime config, which is why Dash0 fixes its scope to browser data; allowedDomains narrows it
 # to the variant's host. `spec.kind: public` is not in the provider docs but is passed through
-# verbatim (UNVERIFIED live: the first apply must yield a token starting `dash0_pk_` and a
-# second plan must be empty). Skipped when `dash0_web_sdk_token` supplies one by hand.
+# verbatim. Skipped when `dash0_web_sdk_token` supplies one by hand.
+# TODO: confirm live that the first apply yields a token starting `dash0_pk_` and that a second
+# plan is empty.
 resource "dash0_auth_token" "web_sdk" {
   count = var.dash0_web_sdk_token == "" ? 1 : 0
 

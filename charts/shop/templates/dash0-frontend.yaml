@@ -1,6 +1,6 @@
 {{- if .Values.dash0Frontend.enabled }}
-{{- if not (and .Values.dash0Frontend.endpoint .Values.dash0Frontend.authToken) }}
-{{- fail "dash0Frontend.enabled needs dash0Frontend.endpoint and dash0Frontend.authToken" }}
+{{- if not (and .Values.dash0Frontend.hostname .Values.dash0Frontend.endpoint .Values.dash0Frontend.authToken) }}
+{{- fail "dash0Frontend.enabled needs dash0Frontend.hostname, dash0Frontend.endpoint and dash0Frontend.authToken" }}
 {{- end }}
 # Component label `frontend-dash0` (not `frontend`) keeps this variant's pods out of the Faro
 # variant's Service selector, which matches on component=frontend.

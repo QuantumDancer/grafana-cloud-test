@@ -1,8 +1,8 @@
 # IaC / onboarding
 
-Not fault driven; compares the effort of getting each backend running. Back to the [index](README.md).
+Not fault driven; compares the effort of getting each observability backend running. Back to the [index](README.md).
 
-## 1. What each backend offers
+## 1. What each observability backend offers
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
@@ -40,7 +40,7 @@ What the #6 work (Dash0 switch, component, Alloy fan-out) showed:
 | Teardown | IaC | `stop.sh` destroys the component only if it was applied; the pre-flight covers it. |
 
 Grafana Cloud comparison: stack and Faro app are long-lived or cheap to recreate; the token scopes are one policy per product.
-TODO(dash0-live): add time-to-first-data for each backend (the Dash0 figure needs the first live session).
+TODO(dash0-live): add time-to-first-data for each observability backend (the Dash0 figure needs the first live session).
 
 ## 5. Operator findings
 

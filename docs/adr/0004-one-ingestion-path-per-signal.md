@@ -74,6 +74,9 @@ same signal out to Grafana Cloud and Dash0 satisfies it, because each backend ge
 second collector that a vendor ships, such as the Dash0 operator, does not satisfy it while
 Alloy is still fanning the same signal out to that vendor: the vendor then receives every log
 line twice, in two shapes, and as the main text explains, nothing on either side detects that.
-So when a vendor's own collector takes over a signal, that signal is switched off in Alloy's
-destination for that vendor (per-signal `logs.enabled` / `metrics.enabled`). The vendor's
-auto-instrumentation stays off for any workload that already carries an OTel SDK.
+So when an observability backend's own collector takes over a signal, that signal is removed from
+Alloy's destination for that backend through the per-feature destination lists (pod logs, cluster
+events, cluster metrics). The per-signal `logs.enabled` / `metrics.enabled` flags are the wrong
+tool: they act on the destination, so they would also drop the logs and metrics the Shop sends
+over OTLP, which only Alloy forwards. The backend's auto-instrumentation stays off for any
+workload that already carries an OTel SDK.

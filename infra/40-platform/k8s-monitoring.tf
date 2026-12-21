@@ -198,7 +198,7 @@ resource "helm_release" "k8s_monitoring" {
 
       integrations = {
         collector    = "alloy-singleton"
-        destinations = local.dash0_routes.both
+        destinations = local.dash0_routes.metrics_and_logs
         postgresql = {
           instances = [
             {
