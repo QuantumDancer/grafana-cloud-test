@@ -29,6 +29,8 @@ spec:
             # Consumed by docker/docker-entrypoint.sh to regenerate config.js
             # at container start — see apps/frontend/README.md's "Runtime
             # configuration" section.
+            - name: BROWSER_SDK
+              value: {{ .Values.frontend.browserSdk | quote }}
             - name: FARO_COLLECTOR_URL
               value: {{ .Values.frontend.faroCollectorUrl | quote }}
             - name: FARO_APP_KEY

@@ -4,13 +4,13 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import './index.css';
 import { loadRuntimeConfig } from './config';
-import { initFaro } from './faro';
 import { router } from './router';
 import { CartProvider } from './state/CartContext';
 import { CustomerProvider } from './state/CustomerContext';
+import { initTelemetry } from './telemetry';
 
 const config = loadRuntimeConfig();
-initFaro(config);
+initTelemetry(config);
 
 /**
  * Standalone-mode mock backend: started only in `vite dev` when no real

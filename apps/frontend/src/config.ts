@@ -8,7 +8,12 @@
 // from env vars, and it sets `window.__SPYGLASS_CONFIG__`. public/config.js
 // (served as-is by Vite in dev) is the local-dev stand-in: empty collector
 // URL, which tells initFaro() to skip telemetry entirely rather than error.
+export type BrowserSdk = 'faro' | 'dash0';
+
 export interface RuntimeConfig {
+  /** Which browser SDK to start; set from BROWSER_SDK by the entrypoint.
+   * Never inferred from credentials. See src/telemetry.ts. */
+  browserSdk: BrowserSdk;
   faroCollectorUrl: string;
   faroAppKey: string;
   appEnvironment: string;
@@ -18,6 +23,7 @@ export interface RuntimeConfig {
 }
 
 const DEFAULT_CONFIG: RuntimeConfig = {
+  browserSdk: 'faro',
   faroCollectorUrl: '',
   faroAppKey: '',
   appEnvironment: 'test',
