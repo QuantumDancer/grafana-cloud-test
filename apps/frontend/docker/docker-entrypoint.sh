@@ -12,6 +12,9 @@ CONFIG_PATH="/usr/share/nginx/html/config.js"
 BROWSER_SDK="${BROWSER_SDK:-faro}"
 FARO_COLLECTOR_URL="${FARO_COLLECTOR_URL:-}"
 FARO_APP_KEY="${FARO_APP_KEY:-}"
+DASH0_ENDPOINT="${DASH0_ENDPOINT:-}"
+DASH0_AUTH_TOKEN="${DASH0_AUTH_TOKEN:-}"
+DASH0_DATASET="${DASH0_DATASET:-}"
 APP_ENVIRONMENT="${APP_ENVIRONMENT:-test}"
 FAULTS_ENABLED="${FAULTS_ENABLED:-true}"
 
@@ -35,6 +38,9 @@ esac
 
 collector_url_escaped=$(escape_json "$FARO_COLLECTOR_URL")
 app_key_escaped=$(escape_json "$FARO_APP_KEY")
+dash0_endpoint_escaped=$(escape_json "$DASH0_ENDPOINT")
+dash0_token_escaped=$(escape_json "$DASH0_AUTH_TOKEN")
+dash0_dataset_escaped=$(escape_json "$DASH0_DATASET")
 environment_escaped=$(escape_json "$APP_ENVIRONMENT")
 
 # FAULTS_ENABLED is a boolean flag, not free text, so it's written as a bare
@@ -49,6 +55,9 @@ window.__SPYGLASS_CONFIG__ = {
   browserSdk: "${BROWSER_SDK}",
   faroCollectorUrl: "${collector_url_escaped}",
   faroAppKey: "${app_key_escaped}",
+  dash0Endpoint: "${dash0_endpoint_escaped}",
+  dash0AuthToken: "${dash0_token_escaped}",
+  dash0Dataset: "${dash0_dataset_escaped}",
   appEnvironment: "${environment_escaped}",
   faultsEnabled: ${faults_enabled_literal}
 };

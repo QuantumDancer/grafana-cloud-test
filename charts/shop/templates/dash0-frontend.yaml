@@ -1,0 +1,109 @@
+{{- if .Values.dash0Frontend.enabled }}
+{{- if not (and .Values.dash0Frontend.endpoint .Values.dash0Frontend.authToken) }}
+{{- fail "dash0Frontend.enabled needs dash0Frontend.endpoint and dash0Frontend.authToken" }}
+{{- end }}
+# Component label `frontend-dash0` (not `frontend`) keeps this variant's pods out of the Faro
+# variant's Service selector, which matches on component=frontend.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-frontend-dash0
+  labels:
+    {{- include "shop.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend-dash0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: frontend-dash0
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: frontend-dash0
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        # Pod-template annotation, see ADR-0004: the variant's pod logs keep the shared identity
+        # even though the Kubernetes workload name differs.
+        resource.opentelemetry.io/service.name: {{ .Values.dash0Frontend.serviceName | quote }}
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: BROWSER_SDK
+              value: dash0
+            - name: DASH0_ENDPOINT
+              value: {{ .Values.dash0Frontend.endpoint | quote }}
+            - name: DASH0_AUTH_TOKEN
+              value: {{ .Values.dash0Frontend.authToken | quote }}
+            - name: DASH0_DATASET
+              value: {{ .Values.dash0Frontend.dataset | quote }}
+            - name: APP_ENVIRONMENT
+              value: {{ .Values.frontend.appEnvironment | quote }}
+            - name: FAULTS_ENABLED
+              value: {{ .Values.frontend.faultsEnabled | quote }}
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: {{ .Values.frontend.probes.initialDelaySeconds }}
+            periodSeconds: {{ .Values.frontend.probes.periodSeconds }}
+            failureThreshold: {{ .Values.frontend.probes.failureThreshold }}
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: {{ .Values.frontend.probes.initialDelaySeconds }}
+            periodSeconds: {{ .Values.frontend.probes.periodSeconds }}
+            failureThreshold: {{ .Values.frontend.probes.failureThreshold }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend-dash0
+  labels:
+    {{- include "shop.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend-dash0
+spec:
+  selector:
+    app.kubernetes.io/component: frontend-dash0
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.frontend.service.port }}
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Release.Name }}-shop-dash0
+  labels:
+    {{- include "shop.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+  hostnames:
+    - {{ .Values.dash0Frontend.hostname | quote }}
+  rules:
+    # Same /api -> backend route as the Faro variant's host, so the variant needs no CORS.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: {{ .Release.Name }}-backend
+          port: {{ .Values.backend.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Release.Name }}-frontend-dash0
+          port: {{ .Values.frontend.service.port }}
+{{- end }}

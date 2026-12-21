@@ -138,7 +138,7 @@ resource "kubectl_manifest" "shop_certificate" {
         name = "letsencrypt"
         kind = "ClusterIssuer"
       }
-      dnsNames = [local.shop_hostname]
+      dnsNames = concat([local.shop_hostname], var.dash0_enabled ? [local.dash0_shop_hostname] : [])
     }
   })
 

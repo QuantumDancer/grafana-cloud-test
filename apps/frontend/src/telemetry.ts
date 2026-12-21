@@ -1,4 +1,5 @@
 import type { RuntimeConfig } from './config';
+import { initDash0 } from './dash0';
 import { initFaro } from './faro';
 
 /**
@@ -19,8 +20,7 @@ export function initTelemetry(config: RuntimeConfig): void {
       initFaro(config);
       return;
     case 'dash0':
-      // TODO(#7): STUB. Start the Dash0 Web SDK here. Deliberately starts
-      // nothing until the Dash0 frontend variant ticket adds the dependency.
+      initDash0(config);
       return;
     default:
       throw new Error(`Unknown browserSdk "${sdk}" (expected "faro" or "dash0")`);

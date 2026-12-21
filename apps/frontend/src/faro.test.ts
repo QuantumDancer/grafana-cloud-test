@@ -16,6 +16,9 @@ const config: RuntimeConfig = {
   browserSdk: 'faro',
   faroCollectorUrl: '',
   faroAppKey: '',
+  dash0Endpoint: '',
+  dash0AuthToken: '',
+  dash0Dataset: '',
   appEnvironment: 'test',
   faultsEnabled: true,
 };

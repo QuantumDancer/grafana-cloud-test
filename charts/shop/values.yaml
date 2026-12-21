@@ -281,3 +281,19 @@ browserloop:
     limits:
       cpu: 1000m
       memory: 1Gi
+
+# Optional Dash0 frontend variant (spec #4), off by default: a second frontend Deployment and
+# Service from the same image with BROWSER_SDK=dash0, its own hostname and HTTPRoute (same /api
+# route to the backend), and its own browser loop. scripts/deploy-shop.sh enables it when
+# DASH0_ENABLED=true. Everything for it lives in templates/dash0-*.yaml.
+dash0Frontend:
+  enabled: false
+  hostname: shop-dash0.rottlr.de
+  # The variant is the same application as the Faro one, so it carries the same service
+  # identity (the frontend's SDK sets it in the browser; the annotation names the pod's logs).
+  serviceName: spyglass-frontend
+  # Dash0 OTLP/HTTP ingress base URL and the public (dash0_pk_) token; deploy-shop.sh fills both
+  # from 35-dash0 outputs. The chart fails to render if the variant is enabled without them.
+  endpoint: ""
+  authToken: ""
+  dataset: ""

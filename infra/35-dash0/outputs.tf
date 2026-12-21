@@ -20,3 +20,11 @@ output "ingest_token" {
   value       = dash0_auth_token.ingest.token
   sensitive   = true
 }
+
+# Consumed by scripts/deploy-shop.sh for the Dash0 frontend variant (#7). The endpoint is the
+# existing `otlp_http_endpoint`; deploy-shop.sh refuses to deploy the variant if either is empty.
+output "web_sdk_token" {
+  description = "Public (dash0_pk_) token for the Dash0 frontend variant's Web SDK: minted here, or the manual `dash0_web_sdk_token` fallback."
+  value       = var.dash0_web_sdk_token != "" ? var.dash0_web_sdk_token : dash0_auth_token.web_sdk[0].token
+  sensitive   = true # public by design; marked to keep it out of plan output
+}

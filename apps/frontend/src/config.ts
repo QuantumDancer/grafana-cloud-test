@@ -16,6 +16,12 @@ export interface RuntimeConfig {
   browserSdk: BrowserSdk;
   faroCollectorUrl: string;
   faroAppKey: string;
+  /** Dash0 OTLP/HTTP ingress base URL (no /v1/*). Used only when browserSdk is 'dash0'. */
+  dash0Endpoint: string;
+  /** Dash0 public (`dash0_pk_`) token; public by design, safe in the bundle's runtime config. */
+  dash0AuthToken: string;
+  /** Optional dataset slug; empty means the token's default dataset. */
+  dash0Dataset: string;
   appEnvironment: string;
   /** Master switch for the two frontend-owned planted faults (broken lens
    * care guide button, artificially slow page) — see src/faults.ts. */
@@ -26,6 +32,9 @@ const DEFAULT_CONFIG: RuntimeConfig = {
   browserSdk: 'faro',
   faroCollectorUrl: '',
   faroAppKey: '',
+  dash0Endpoint: '',
+  dash0AuthToken: '',
+  dash0Dataset: '',
   appEnvironment: 'test',
   faultsEnabled: true,
 };

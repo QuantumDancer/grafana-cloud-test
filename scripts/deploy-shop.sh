@@ -8,6 +8,16 @@
 # truth that could drift from infra/40-platform and infra/30-grafana-cloud.
 set -euo pipefail
 
+# DASH0: optional second observability backend (spec #4), off by default. When on, also deploys
+# the Dash0 frontend variant and its browser loop from the 35-dash0 outputs.
+case "${DASH0_ENABLED:-false}" in
+  true | false) dash0_enabled="${DASH0_ENABLED:-false}" ;;
+  *)
+    echo "ERROR: DASH0_ENABLED must be 'true' or 'false' (got '${DASH0_ENABLED}')." >&2
+    exit 1
+    ;;
+esac
+
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 release_name="spyglass"
 namespace="shop"
@@ -115,6 +125,29 @@ cnpg_app_secret_name="$(tofu_output 40-platform cnpg_app_secret_name)"
 alloy_otlp_http_endpoint="$(tofu_output 40-platform alloy_otlp_http_endpoint)"
 faro_collector_endpoint="$(tofu_output 30-grafana-cloud faro_collector_endpoint)"
 
+# DASH0: the variant is useless (and would send nothing) without an endpoint and a public token,
+# so refuse before touching the cluster, like stop.sh's pre-flight does.
+dash0_args=()
+if [[ "$dash0_enabled" == "true" ]]; then
+  echo "==> reading tofu outputs (infra/35-dash0)"
+  dash0_endpoint="$(tofu_output 35-dash0 otlp_http_endpoint)"
+  dash0_token="$(tofu_output 35-dash0 web_sdk_token)"
+  dash0_dataset="$(tofu_output 35-dash0 dataset)"
+  dash0_hostname="$(tofu_output 40-platform dash0_shop_hostname)"
+  if [[ -z "$dash0_endpoint" || -z "$dash0_token" ]]; then
+    echo "ERROR: DASH0_ENABLED=true but infra/35-dash0 has an empty otlp_http_endpoint or web_sdk_token." >&2
+    echo "       Nothing has been deployed. Re-apply 35-dash0 (see dash0_web_sdk_token in its tfvars example)." >&2
+    exit 1
+  fi
+  dash0_args=(
+    --set dash0Frontend.enabled=true
+    --set dash0Frontend.hostname="$dash0_hostname"
+    --set dash0Frontend.endpoint="$dash0_endpoint"
+    --set dash0Frontend.authToken="$dash0_token"
+    --set dash0Frontend.dataset="$dash0_dataset"
+  )
+fi
+
 echo "==> helm upgrade --install ${release_name} charts/shop -n ${namespace}"
 # --set-file for both load scripts: the chart never bundles them itself
 # (charts/shop/values.yaml's loadgen.script/browserloop.script default to
@@ -134,8 +167,12 @@ helm upgrade --install "$release_name" "${repo_root}/charts/shop" \
   --set frontend.faroCollectorUrl="$faro_collector_endpoint" \
   --set-file loadgen.script="${repo_root}/load/k6/shop-load.js" \
   --set-file browserloop.script="${repo_root}/load/browser/shop-browser.js" \
+  "${dash0_args[@]}" \
   --wait
 
 echo
 echo "Shop deployed. Once the Certificate/HTTPRoute/external-dns record are ready:"
 echo "  https://${shop_hostname}"
+if [[ "$dash0_enabled" == "true" ]]; then
+  echo "  https://${dash0_hostname}  (Dash0 frontend variant)"
+fi

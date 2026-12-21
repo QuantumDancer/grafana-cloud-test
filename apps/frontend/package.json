@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dash0/sdk-web": "0.40.0",
     "@grafana/faro-react": "^2.9.0",
     "@grafana/faro-web-tracing": "^2.9.0",
     "react": "^19.2.8",
