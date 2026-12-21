@@ -97,7 +97,6 @@ the fault unprompted. For F4 it is the time to the first restart. Faults that de
 ## Sources
 
 - Grafana Cloud capabilities: [`docs/research/`](../research/).
-- Dash0 capabilities and gaps: research notes from the #4 planning session (provider, ingestion, Web SDK, operator,
-  k8s-monitoring destination), summarised and linked per note. They live untracked in `tmp/dash0-spec/` of the main
-  checkout and are cited here as `dash0-spec/<file>`.
+- Dash0 capabilities and gaps: [`dash0-provider`](../research/dash0-provider.md), [`dash0-web-sdk`](../research/dash0-web-sdk.md),
+  [`dash0-operator`](../research/dash0-operator.md), [`dash0-mcp-check`](../research/dash0-mcp-check.md).
 - Decisions: [`docs/adr/`](../adr/).

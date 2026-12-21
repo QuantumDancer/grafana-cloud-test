@@ -8,10 +8,10 @@ Scores: F5, F6, and F3 as seen from the browser. Back to the [index](README.md).
 
 | Capability | Grafana Cloud (Faro, `shop.rottlr.de`) | Dash0 (Web SDK, own hostname) |
 |---|---|---|
-| SDK | `@grafana/faro-react` + web tracing ([research](../research/grafana-cloud-frontend-observability.md)) | `@dash0/sdk-web` 0.40.0, no React or router package (`dash0-spec/dash0-web-sdk.md`) |
+| SDK | `@grafana/faro-react` + web tracing ([research](../research/grafana-cloud-frontend-observability.md)) | `@dash0/sdk-web` 0.40.0, no React or router package ([`dash0-web-sdk`](../research/dash0-web-sdk.md)) |
 | Sessions, page views, web vitals | Frontend Observability app | TODO(dash0-live) (MCP `listWebsites`, `getWebEvents`) |
 | JS errors with stack deobfuscation | Yes, with source maps uploaded in CI | TODO(dash0-live); source-map handling unverified |
-| React error boundary | `FaroErrorBoundary`, route errors reported through `pushError` | **no equivalent** package; `RouteErrorBoundary` only calls Faro, so F5 reaches Dash0 only as a console event unless it also calls the SDK's `reportError` (`dash0-spec/README.md`) |
+| React error boundary | `FaroErrorBoundary`, route errors reported through `pushError` | **no equivalent** package; `RouteErrorBoundary` only calls Faro, so F5 reaches Dash0 only as a console event unless it also calls the SDK's `reportError` ([`dash0-web-sdk`](../research/dash0-web-sdk.md)) |
 | Frontend to backend trace link | W3C `traceparent`, same-origin `/api` | Same-origin `traceparent` injected automatically |
 | Session replay | none | opt-in `@dash0/sdk-web/session-recording` (rrweb); not enabled here |
 | Geolocation | yes, but meaningless here (NAT gateway) | same |

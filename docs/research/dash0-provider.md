@@ -1,0 +1,295 @@
+# `dash0hq/dash0` OpenTofu provider — research for #6, #7, #9
+
+Researched 2026-12-21. Sources: Terraform registry API, OpenTofu registry API, the provider source at tag
+`v1.31.0` , and the API client it uses, `dash0-api-client-go v1.46.0`
+, plus the Dash0 docs (via the Dash0 MCP `searchKnowledgeBase`).
+
+## Version
+
+- **Latest: `1.31.0`**, published 2026-12-21T10:20:56Z (today). Present on both registries:
+  - `curl -s https://registry.terraform.io/v1/providers/dash0hq/dash0` → `"version": "1.31.0"`
+  - `curl -s https://registry.opentofu.org/v1/providers/dash0hq/dash0/versions` → includes `1.31.0`
+- The previous releases are 1.30.0 (2026-12-17) and 1.29.0 (2026-12-16). The provider releases several times a week.
+- **Floor: 1.29.0.** Earlier versions reject the new `dash0_sk_` secret tokens with `Invalid Dash0 Auth Token`
+  (CHANGELOG, v1.29.0). A bootstrap token created in the UI today will be `dash0_sk_…`.
+- Pin it the way the repo pins everything else (exact version):
+
+```hcl
+terraform {
+  required_version = ">= 1.8"
+  required_providers {
+    dash0 = {
+      source  = "dash0hq/dash0"
+      version = "1.31.0"
+    }
+  }
+  backend "local" {}
+}
+```
+
+## Provider configuration
+
+Attributes (from `internal/provider/provider.go` and `docs/index.md`):
+
+| Attribute | Env var (takes precedence) | Notes |
+|---|---|---|
+| `url` | `DASH0_API_URL` (`DASH0_URL` is a deprecated fallback) | API base URL, **not** the ingress URL. |
+| `auth_token` | `DASH0_AUTH_TOKEN` | `dash0_sk_…` / legacy `auth_…` / OAuth `dash0_at_…`. A `dash0_pk_` public token is rejected before any request. |
+| `dataset` | `DASH0_DATASET` | Default dataset for dataset-scoped resources (`dash0_synthetic_check`, dashboards, …). Default `"default"`. Pinned into state at create. |
+| `otlp_url` | `DASH0_OTLP_URL` | Only for the `dash0_log_event` / `dash0_deployment_event` actions. Not needed by us. |
+| `max_retries` | `DASH0_MAX_RETRIES` | 0–5, default 3. |
+| `plan_dry_run` | `DASH0_PLAN_DRY_RUN` | Server-side dry run at plan time. `dash0_auth_token` has no dry run, so it's of no help for the token. |
+| `profile` | — | dash0 CLI profile. Not used here. |
+
+**Precedence trap:** env vars beat provider attributes. If the operator has `DASH0_API_URL`/`DASH0_AUTH_TOKEN`
+exported in their shell (for the dash0 CLI, say), they silently override the tfvars values.
+
+Values for this org (eu-west-1, AWS Ireland). The `.mcp.json` URL `https://api.eu-west-1.aws.dash0.com/mcp`
+confirms the API host. `curl https://api.eu-west-1.aws.dash0.com/api/auth-tokens` without auth → `401`, so the host is live.
+
+```hcl
+variable "dash0_auth_token" {
+  description = "Bootstrap admin token (dash0_sk_…), created once by hand in Dash0 Settings > Auth Tokens."
+  type        = string
+  sensitive   = true
+}
+variable "dash0_api_url" {
+  description = "Dash0 API base URL for the org's region."
+  type        = string
+  default     = "https://api.eu-west-1.aws.dash0.com"
+}
+variable "dash0_otlp_grpc_endpoint" {
+  description = "Dash0 OTLP/gRPC ingress for the org's region (host:port)."
+  type        = string
+  default     = "ingress.eu-west-1.aws.dash0.com:4317"
+}
+variable "dash0_otlp_http_endpoint" {
+  description = "Dash0 OTLP/HTTP ingress base URL (no /v1/* suffix); also the Web SDK endpoint."
+  type        = string
+  default     = "https://ingress.eu-west-1.aws.dash0.com"
+}
+variable "dash0_dataset" {
+  type    = string
+  default = "spyglass"
+}
+
+provider "dash0" {
+  url        = var.dash0_api_url
+  auth_token = var.dash0_auth_token
+  dataset    = var.dash0_dataset
+}
+```
+
+### Requirement on the bootstrap token
+
+From the `dash0_auth_token` docs: *"Managing auth tokens requires an admin user or an auth token with the `*`
+action and no dataset or signal restriction. Any other token receives a 403."* The hand-made bootstrap token
+must therefore have **All permissions** (`*`), **All datasets**, and unrestricted signal types. A
+token scoped to `spyglass` will 403 on `dash0_auth_token`.
+
+## Resources in 1.31.0
+
+`docs/resources/`: `auth_token`, `aws_log_group_policy`, `aws_metric_scrape_config`, `check_rule`, `custom_skill`,
+`dashboard`, `dataset`, `eval`, `notification_channel`, `recording_rule`, `sampling_rule`, `signal_to_metrics`,
+`slo`, `spam_filter`, `synthetic_check`, `team`, `telemetry_transformation_rule`, `time_series_aggregation`, `view`.
+Data source: `dash0_team`. Actions: `dash0_log_event`, `dash0_deployment_event`.
+
+The two we need are `dash0_auth_token` and `dash0_synthetic_check`. Both exist.
+
+## `dash0_auth_token`: the ingest token (#6). It exists.
+
+Schema:
+- `auth_token_yaml` (required, String): a `Dash0AuthToken` document. `apiVersion: dash0.com/v1alpha1`,
+  `kind: Dash0AuthToken`, `metadata.name`, `spec.actions`. Optional `spec`: `ingestion.defaultDataset`,
+  `scope.datasets.{restriction,slugs}`, `scope.signals.{restriction,types}`. Never set `spec.token`;
+  `ValidateConfig` errors on it.
+- Read-only: `id` (UUID), `origin` (`tf_<uuid>`, generated by the provider), **`token` (String, Sensitive): the secret.
+  This is the output to wire up.**
+- The secret is returned only on create, and it lands in state in plain text. State is local and untracked here (ADR-0001), so
+  that's the same exposure as the Grafana tokens.
+- Name, actions, and scopes update in place. The secret never changes. Rotating it means a new resource.
+- Destroy: *"Dash0 refuses to delete the last auth token of an organization."* Not an issue, because the bootstrap token
+  always outlives it.
+- Created via `PUT /api/auth-tokens/{origin}`, so it's idempotent under state loss (client/auth_token.go).
+
+Valid actions (from the API client enum): `*`, `*:read`, `ingest:*`, `ingest:logs`, `ingest:metrics`, `ingest:spans`,
+`ingest:profiles`, `ingest:debuginfo`, `ingest:session-replays` (docs), `billing:read`,
+`collector-fleet:connect`, `edge-settings:read`. Signal types include `logs`, `metricDataPoints`, `spans`,
+`profiles`, `sessionReplays`, `webEvents`, … *"A token without the action for a signal drops that signal's data
+without an error."*
+
+Routing rule (Dash0 docs, Auth Tokens glossary): if a token is restricted to a **single dataset**, a request
+without `Dash0-Dataset` lands in that dataset. A request naming a dataset the token may not write to is
+**rejected, and the data is lost**. So scope the token to `spyglass` and still send the header. Both
+agree, and a typo in either one fails loudly.
+
+Copy-paste for the Dash0 component:
+
+```hcl
+# Per-session ingest token for Alloy's Dash0 destination. Created and destroyed with the session;
+# the bootstrap admin token and the `spyglass` dataset are manual and long-lived (ADR-0003 applied to Dash0).
+resource "dash0_auth_token" "ingest" {
+  auth_token_yaml = <<-YAML
+    apiVersion: dash0.com/v1alpha1
+    kind: Dash0AuthToken
+    metadata:
+      name: spyglass session ingest (Alloy)
+    spec:
+      actions:
+        - ingest:logs
+        - ingest:metrics
+        - ingest:spans
+      scope:
+        datasets:
+          restriction: restricted
+          slugs:
+            - ${var.dash0_dataset}
+      ingestion:
+        defaultDataset: ${var.dash0_dataset}
+  YAML
+}
+
+output "otlp_grpc_endpoint" { value = var.dash0_otlp_grpc_endpoint }
+output "otlp_http_endpoint" { value = var.dash0_otlp_http_endpoint }
+output "dataset"            { value = var.dash0_dataset }
+output "ingest_token" {
+  value     = dash0_auth_token.ingest.token
+  sensitive = true
+}
+```
+
+UNVERIFIED (not applied live): whether the server echoes `ingestion.defaultDataset` and `scope.datasets` in a way that
+produces no perpetual diff. The provider marks those fields "server-defaulted / ignored when unset". When set, they
+are compared, and they should round-trip. Check the second `tofu plan` after the first apply shows no changes.
+
+## Public `dash0_pk_` token for the Web SDK (#7): yes, the same resource can mint it
+
+This is the spec's open question. **Answer: yes, through `spec.kind: public` in `auth_token_yaml`.** The provider
+docs don't mention it, but:
+
+1. Dash0 docs (Auth Tokens glossary → "Public tokens"): *"To create a public token through the auth tokens API,
+   set `spec.kind` to `public` in the `Dash0AuthToken` document. Leave `spec.actions` and `spec.scope.signals` out,
+   or set them to exactly the fixed scope; any other scope is rejected."*
+2. The provider sends the YAML verbatim (YAML→JSON → `dash0.AuthTokenDefinition` → `PUT`). `AuthTokenSpec` in
+   `dash0-api-client-go v1.46.0` (the version 1.31.0 uses) has `Kind *AuthTokenKind` (`public` | `secret`) and
+   `AllowedDomains *[]string` fields, so neither is dropped on unmarshal. `ValidateConfig` checks only
+   `apiVersion`, top-level `kind`, and `spec.token`. `spec.kind` is in the provider's server-defaulted list, so it's
+   compared only when you set it.
+3. The API doc string: *"Kind: Set on create and never changed … Omitted on create, it is `secret`. A `public` token
+   has a fixed scope: the actions `ingest:logs`, `ingest:spans` and `ingest:profiles`, and the signal types
+   `webEvents`, `sessionReplays` and `profiles`."* `AllowedDomains`: *"Only for a `public` token: the websites that may use
+   it from a browser … An exact host (`app.example.com`), a leading wildcard (`*.example.com` …), or `*`. No
+   scheme, port, path or trailing dot."*
+4. Public-token behaviour (docs): it only accepts browser data. *"Dash0 drops, without an error, metrics, spans of kind
+   `SERVER`, `CONSUMER`, or `PRODUCER` …"*. Every API rejects it with 401. Web SDK ≥1.0 starts only with a
+   public token, and with a `dash0_sk_` token the SDK logs an error and doesn't start.
+
+```hcl
+# Public (dash0_pk_) token for the Dash0 frontend variant's Web SDK. Readable by anyone who loads the
+# page, which is why Dash0 fixes its scope to browser data; allowedDomains narrows it to our host.
+resource "dash0_auth_token" "web_sdk" {
+  auth_token_yaml = <<-YAML
+    apiVersion: dash0.com/v1alpha1
+    kind: Dash0AuthToken
+    metadata:
+      name: spyglass session Web SDK (shop-dash0)
+    spec:
+      kind: public
+      allowedDomains:
+        - shop-dash0.rottlr.de
+      scope:
+        datasets:
+          restriction: restricted
+          slugs:
+            - ${var.dash0_dataset}
+      ingestion:
+        defaultDataset: ${var.dash0_dataset}
+  YAML
+}
+
+output "web_sdk_endpoint" { value = var.dash0_otlp_http_endpoint }
+output "web_sdk_token" {
+  value     = dash0_auth_token.web_sdk.token
+  sensitive = true # it's public by design, but marking it keeps it out of plan output
+}
+```
+
+**UNVERIFIED live:** no token was created during research (doing so would change the Dash0 org). Test it on the
+first apply: the `token` output should start with `dash0_pk_`, and a second `tofu plan` should be empty. A possible
+drift source: the server returns `spec.actions` / `scope.signals` for the fixed scope while the YAML omits them.
+Per the provider docs, *"Omitted optional fields keep the server's values without causing a diff"*, so it
+should be fine. If it fails, the fallback in the spec still holds: create the public token by hand and pass it through
+tfvars → output.
+
+Note: whether `deploy-shop.sh` reads a `sensitive` output depends on how it calls `tofu output`. `tofu output -raw
+web_sdk_token` prints sensitive values. `tofu output -json` includes them too.
+
+## `dash0_synthetic_check` (#9)
+
+Schema: `synthetic_check_yaml` (required, `Dash0SyntheticCheck` document), `dataset` (optional, forces
+replacement, defaults to the provider `dataset`). Read-only: `id`, `origin`, `url` (deep link into the Dash0 app).
+Import: `"<dataset>,<id_or_origin>"`. Synthetic checks support `plan_dry_run`.
+
+HTTP is the only check kind (`plugin.kind: http`), which matches the spec's "Dash0 documents HTTP checks only". The
+existing Grafana check is `GET https://shop.rottlr.de/api/health` every 300 s from Frankfurt and Paris
+(`infra/30-grafana-cloud/synthetic-monitoring.tf`). Matching Dash0 check, adapted from the provider docs example:
+
+```hcl
+resource "dash0_synthetic_check" "shop_health" {
+  dataset = var.dash0_dataset
+
+  synthetic_check_yaml = <<-YAML
+    kind: Dash0SyntheticCheck
+    metadata:
+      name: shop-health
+    spec:
+      enabled: true
+      plugin:
+        display:
+          name: shop-health
+        kind: http
+        spec:
+          request:
+            method: get
+            url: https://shop.rottlr.de/api/health
+            queryParameters: []
+            headers: []
+            redirects: follow
+            tls:
+              allowInsecure: false
+            tracing:
+              addTracingHeaders: true
+          assertions:
+            criticalAssertions:
+              - kind: status_code
+                spec:
+                  value: "200"
+                  operator: is
+      retries:
+        kind: fixed
+        spec:
+          attempts: 3
+          delay: 1s
+      schedule:
+        interval: 5m
+        locations:
+          - de-frankfurt
+        strategy: all_locations
+  YAML
+}
+```
+
+- `addTracingHeaders: true` makes Dash0 send trace headers, so the check's request shows up as a `spyglass-backend`
+  trace in Dash0 and in Grafana (the backend exports to both). That's a nice comparison point. Set it to `false`
+  if it pollutes Grafana's trace data.
+- Location ids: `de-frankfurt` and `us-oregon` appear in the provider docs, `us-east` in the Dash0 export example.
+  The API client types locations as free strings, with no enum. **UNVERIFIED** full list. Query it with the admin
+  token: `curl -H "Authorization: Bearer $TOKEN" https://api.eu-west-1.aws.dash0.com/api/synthetic-checks/locations`
+  (path from `dash0-api-client-go` `generated.go`). Use a Paris-like second location if one exists, to mirror Grafana's two probes.
+- Retries: Grafana's check has none, so consider dropping `retries` for a like-for-like comparison.
+
+## Not available / not needed
+
+- A `dash0_dataset` resource exists, but the spec forbids managing `spyglass` in tofu, and the dataset already exists (see
+  `dash0-mcp-check.md`). Don't add it. If someone does, destroying it soft-deletes all assets.
+- No data source for datasets or auth tokens. Nothing to look up the dataset with. Pass the slug as a variable.

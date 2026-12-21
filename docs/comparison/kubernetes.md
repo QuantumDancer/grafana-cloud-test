@@ -6,8 +6,8 @@ Scores: F4 (memory leak, liveness restart). Back to the [index](README.md).
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
-| Curated cluster / namespace / workload / node / pod views | Kubernetes Monitoring app, with drill-down and recommended alerts ([research](../research/grafana-cloud-kubernetes-monitoring.md) section 1) | TODO(dash0-live) (MCP `getK8sPods`; Dash0 Kubernetes views need `k8s.pod.uid`, which Alloy-scraped data lacks, see `dash0-spec/dash0-mcp-check.md`) |
-| Data source | k8s-monitoring chart 4.6.4 via Alloy: kube-state-metrics, cAdvisor, kubelet, node exporter, cluster events | Same Alloy fan-out (Prometheus converted to OTLP); optional Dash0 operator (#10) gives native `k8s.*` OTel metrics (`dash0-spec/dash0-operator.md`) |
+| Curated cluster / namespace / workload / node / pod views | Kubernetes Monitoring app, with drill-down and recommended alerts ([research](../research/grafana-cloud-kubernetes-monitoring.md) section 1) | TODO(dash0-live) (MCP `getK8sPods`; Dash0 Kubernetes views need `k8s.pod.uid`, which Alloy-scraped data lacks, see [`dash0-mcp-check`](../research/dash0-mcp-check.md)) |
+| Data source | k8s-monitoring chart 4.6.4 via Alloy: kube-state-metrics, cAdvisor, kubelet, node exporter, cluster events | Same Alloy fan-out (Prometheus converted to OTLP); optional Dash0 operator (#10) gives native `k8s.*` OTel metrics ([`dash0-operator`](../research/dash0-operator.md)) |
 | Resource efficiency, cost (OpenCost), energy | Yes, in the app ([research](../research/grafana-cloud-opencost-cost-metrics.md)) | TODO(dash0-live), expected **no equivalent** for cost and energy |
 | ML predictions / outlier pods | Yes, Cloud-only; needs history | TODO(dash0-live); likely **no equivalent** |
 | Events | Loki events via the chart | TODO(dash0-live) (events arrive as logs) |

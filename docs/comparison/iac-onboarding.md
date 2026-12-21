@@ -6,7 +6,7 @@ Not fault driven; compares the effort of getting each backend running. Back to t
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
-| Provider | `grafana/grafana` ~> 4.44 | `dash0hq/dash0` 1.31.0 (`dash0-spec/dash0-provider.md`) |
+| Provider | `grafana/grafana` ~> 4.44 | `dash0hq/dash0` 1.31.0 ([`dash0-provider`](../research/dash0-provider.md)) |
 | Account scope | One long-lived stack (ADR-0003), never created or destroyed by tofu | One long-lived dataset `spyglass`, same principle |
 | Per-session credentials | Access-policy tokens (`30-grafana-cloud`) | One ingest token and a public Web SDK token via `dash0_auth_token` (`35-dash0`) |
 | Ingest endpoints | Separate ones for metrics, logs, OTLP, Faro | One OTLP endpoint (gRPC or HTTP) per region, dataset header |

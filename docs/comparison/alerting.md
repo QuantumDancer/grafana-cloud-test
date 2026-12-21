@@ -6,7 +6,7 @@ Scores: F1, F3, F4. Back to the [index](README.md).
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
-| Rule engine | Grafana-managed alerting (Prometheus and Loki rules), IRM routing | Dash0 check rules and notification channels (`dash0_notification_channel`; operator CRDs, `dash0-spec/dash0-provider.md`); TODO(dash0-live) |
+| Rule engine | Grafana-managed alerting (Prometheus and Loki rules), IRM routing | Dash0 check rules and notification channels (`dash0_notification_channel`; operator CRDs, [`dash0-provider`](../research/dash0-provider.md)); TODO(dash0-live) |
 | Prebuilt rules | Kubernetes Monitoring alerts, Asserts base rules, Frontend and SM alert presets | TODO(dash0-live) |
 | SLOs | Grafana SLO | Dash0 SLOs (MCP `listSlos`, `getSlo`); TODO(dash0-live) |
 | Anomaly and forecast alerts | ML plugin, needs history | TODO(dash0-live); likely inactive in window |

@@ -6,7 +6,7 @@ Scores: F4 (availability blips only). Back to the [index](README.md).
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
-| HTTP checks from multiple locations | Synthetic Monitoring HTTP check | Dash0 synthetic check (`dash0_synthetic_check`, `dash0-spec/dash0-provider.md`), TODO(dash0-live) |
+| HTTP checks from multiple locations | Synthetic Monitoring HTTP check | Dash0 synthetic check (`dash0_synthetic_check`, [`dash0-provider`](../research/dash0-provider.md)), TODO(dash0-live) |
 | Browser checks | Synthetic Monitoring browser check (k6 browser) | **no equivalent** |
 | Scripted (k6) checks | Synthetic Monitoring scripted check | **no equivalent** |
 | Load testing | Cloud k6 (`grafana_k6_load_test`) plus the in-cluster k6 load generator | **no equivalent** (the in-cluster generator is vendor neutral and feeds both) |
