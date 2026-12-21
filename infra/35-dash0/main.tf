@@ -40,9 +40,8 @@ resource "dash0_auth_token" "ingest" {
 # The API echoes the fixed scope back (`spec.actions`, `scope.signals`), and the provider diffs
 # the YAML against that echo, so both are spelled out exactly as returned. Leaving them out made
 # every plan show an in-place update. Dash0 rejects any other scope on a public token, so this
-# is not a knob. The API also returns `metadata.labels` and `annotations` that are not set here.
-# TODO: confirm live that the plan is now empty; if labels/annotations still drift, copy the
-# returned values in, or fall back to `lifecycle { ignore_changes = [auth_token_yaml] }`.
+# is not a knob. The API also returns `metadata.labels` and `annotations` that are not set here;
+# verified live on 2026-12-21 that they cause no drift (a re-plan after apply is empty).
 resource "dash0_auth_token" "web_sdk" {
   count = var.dash0_web_sdk_token == "" ? 1 : 0
 
