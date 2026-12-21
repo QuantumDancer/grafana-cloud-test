@@ -141,9 +141,13 @@ resource "helm_release" "k8s_monitoring" {
         }
       }
 
+      # `clustering` makes the replicas of the clustered alloy-metrics shard event collection
+      # between them. Without it every replica watches and forwards every event: Grafana Cloud's
+      # Loki hid the 2-3x copies by dropping identical lines, Dash0 stored them all.
       clusterEvents = {
         enabled      = true
         collector    = "alloy-metrics"
+        clustering   = true
         destinations = local.dash0_alloy_routes.cluster_events
       }
 
