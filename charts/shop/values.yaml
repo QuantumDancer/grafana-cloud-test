@@ -270,13 +270,16 @@ browserloop:
   script: ""
 
   # Chromium is meaningfully heavier than the plain HTTP load generator, so
-  # this gets its own, larger budget rather than sharing loadgen's. The CPU
-  # request matches the limit because a browser under constant load really
-  # does sustain that usage — under-requesting it was a main contributor to
-  # the first live run's single-node CPU starvation.
+  # this gets its own, larger limit rather than sharing loadgen's. The CPU
+  # request sits far below that limit on measured usage: on 2026-12-21 each
+  # browserloop pod (Faro and Dash0 variant alike) peaked at 0.02–0.07 cores
+  # over 3h (5m rate). A request equal to the 1000m limit made the two loops
+  # alone reserve 2 of the cluster's ~3.5 allocatable cores and fired
+  # KubeCPUOvercommit (requests no longer fit on N-1 nodes). The 1000m limit
+  # keeps room for bursts the 5m rate would hide.
   resources:
     requests:
-      cpu: 1000m
+      cpu: 100m
       memory: 512Mi
     limits:
       cpu: 1000m

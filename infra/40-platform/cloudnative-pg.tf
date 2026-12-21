@@ -63,10 +63,14 @@ resource "kubectl_manifest" "shop_db" {
       # (repeated "Failed to renew lease" → "Shutting down instance" cycles).
       # Requests also drive EKS Auto Mode's scale-out, so sizing them honestly
       # spreads the stack across nodes.
+      #
+      # Memory is requested at measured usage (peak working set ~210 MB over 3h on
+      # 2026-12-21) and limited at 1Gi. A 1Gi request tipped the cluster into
+      # KubeMemoryOvercommit (requests no longer fit on N-1 nodes).
       resources = {
         requests = {
           cpu    = "500m"
-          memory = "1Gi"
+          memory = "256Mi"
         }
         limits = {
           memory = "1Gi"
