@@ -12,9 +12,10 @@ terraform {
       # Floor set by the research doc's version-floor findings: v4.32.0 fixed
       # non-deterministic `allowed_origins` ordering on grafana_frontend_o11y_app
       # (perpetual plan diffs below that), and v4.12.0 is where k6_schedule's
-      # cron-expression support landed. Pinning to the ~>4.44 line (current
-      # release verified 2026-08-06) stays comfortably above both floors.
-      version = "~> 4.44"
+      # cron-expression support landed. v5 only moved to plugin protocol 6
+      # (no schema/state changes for anything used here); ~> 5.3 is the
+      # current line, verified 2026-12-21.
+      version = "~> 5.3"
     }
   }
 
