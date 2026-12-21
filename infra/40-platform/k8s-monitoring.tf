@@ -80,7 +80,7 @@ resource "helm_release" "k8s_monitoring" {
       clusterMetrics = {
         enabled      = true
         collector    = "alloy-metrics"
-        destinations = local.dash0_routes.metrics
+        destinations = local.dash0_alloy_routes.cluster_metrics
       }
 
       # Scrapes the OpenCost deployed below and keeps its ~25-metric allow-list, which is what
@@ -144,7 +144,7 @@ resource "helm_release" "k8s_monitoring" {
       clusterEvents = {
         enabled      = true
         collector    = "alloy-metrics"
-        destinations = local.dash0_routes.logs
+        destinations = local.dash0_alloy_routes.cluster_events
       }
 
       # Stays enabled by default: it is the only log source for every workload that carries no
@@ -153,7 +153,7 @@ resource "helm_release" "k8s_monitoring" {
       podLogsViaLoki = {
         enabled      = true
         collector    = "alloy-logs"
-        destinations = local.dash0_routes.logs
+        destinations = local.dash0_alloy_routes.pod_logs
 
         # The one place ADR-0004's "one ingestion path per signal" rule is enforced: a workload
         # that ships its own logs over OTLP declares so with `telemetry.rottlr.de/logs: otlp` on
