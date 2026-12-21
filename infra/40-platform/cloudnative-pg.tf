@@ -73,8 +73,11 @@ resource "kubectl_manifest" "shop_db" {
         }
       }
 
-      # No `imageName`: leaves the operator's own default PostgreSQL image (currently major
-      # version 18) in place rather than pinning a tag we'd have to keep in sync by hand.
+      # Pinned to PostgreSQL 18: operator 1.31 made 19 the default for new clusters, and staying
+      # on 18 is a deliberate choice until Database Observability support for 19 is confirmed.
+      # The tag matches what the live cluster already runs, so pinning it restarts nothing.
+      imageName = "ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie"
+
       bootstrap = {
         initdb = {
           database = "shop"
@@ -108,9 +111,14 @@ resource "kubectl_manifest" "shop_db" {
           #   come out unreadable again.
           # - Giving a monitoring role a full read of the application's data is a genuine widening
           #   of its blast radius, accepted at triage because every row in this stack is synthetic —
-          #   not because SELECT is somehow harmless. Keep it at exactly these three statements: no
+          #   not because SELECT is somehow harmless. Keep it at exactly these four statements: no
           #   GRANT ALL, no ownership change, no `pg_read_all_data`, nothing outside schema `public`.
+          # - The CONNECT grant is the fourth. Since operator 1.31, new clusters revoke CONNECT from
+          #   PUBLIC on the application database, so without it `db-o11y` (neither owner nor
+          #   superuser) can't connect to `shop` at all, and the statistics roles above don't grant it.
+          #   Existing clusters keep PUBLIC's CONNECT, which is why the live one works without it.
           postInitApplicationSQL = [
+            "GRANT CONNECT ON DATABASE shop TO \"db-o11y\"",
             "GRANT USAGE ON SCHEMA public TO \"db-o11y\"",
             "GRANT SELECT ON ALL TABLES IN SCHEMA public TO \"db-o11y\"",
             "ALTER DEFAULT PRIVILEGES FOR ROLE \"shop\" IN SCHEMA public GRANT SELECT ON TABLES TO \"db-o11y\"",
