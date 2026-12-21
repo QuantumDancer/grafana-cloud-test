@@ -10,7 +10,11 @@ locals {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 6.0"
+  # Exact pin: .terraform.lock.hcl locks providers but not modules, so a range
+  # lets a fresh clone pull a newer module whose provider floor the lock
+  # rejects. No Renovate here (private experiment) - bump by hand, then
+  # `tofu init -upgrade` and commit the lock file alongside.
+  version = "6.9.0"
 
   name = var.name
   cidr = var.vpc_cidr
