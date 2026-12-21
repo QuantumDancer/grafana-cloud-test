@@ -1,5 +1,10 @@
-# Optional second observability backend (spec #4). Everything Dash0-specific in this component
-# lives in this file, plus the `local.dash0_*` references in k8s-monitoring.tf (grep -i dash0).
+# Optional second observability backend (spec #4). The Dash0-specific parts of this component:
+#   - this file: the switches, the 35-dash0 remote-state read, the Alloy destination and routes
+#   - dash0-operator.tf: the optional operator (its own header)
+#   - k8s-monitoring.tf: the `local.dash0_*` references (destinations, routes)
+#   - envoy-gateway.tf: the variant hostname in the Certificate's dnsNames
+#   - locals.tf and outputs.tf: `dash0_shop_hostname`, read by scripts/deploy-shop.sh
+# `grep -i dash0 infra/40-platform` lists them all.
 # Off by default: with `dash0_enabled = false` no Dash0 state is read, no destination is declared,
 # and the rendered Alloy config is the one this component produced before Dash0 existed.
 
@@ -80,11 +85,11 @@ locals {
   # a feature lists its destinations explicitly; an OTLP destination is then ignored. An
   # explicit list replaces that choice, so each one must name the Grafana Cloud destination too.
   # With Dash0 off these collapse to exactly what the chart picked on its own.
-  dash0_names = var.dash0_enabled ? ["dash0"] : []
+  dash0_destination_names = var.dash0_enabled ? ["dash0"] : []
 
   dash0_routes = {
-    metrics = concat(["grafanaCloudPrometheus"], local.dash0_names)
-    logs    = concat(["grafanaCloudLoki"], local.dash0_names)
-    both    = concat(["grafanaCloudPrometheus", "grafanaCloudLoki"], local.dash0_names)
+    metrics          = concat(["grafanaCloudPrometheus"], local.dash0_destination_names)
+    logs             = concat(["grafanaCloudLoki"], local.dash0_destination_names)
+    metrics_and_logs = concat(["grafanaCloudPrometheus", "grafanaCloudLoki"], local.dash0_destination_names)
   }
 }

@@ -1,6 +1,7 @@
 # Session-only Dash0 Kubernetes operator beside Alloy (spec #4, ticket #10). Everything
 # operator-specific lives in this file, plus the three `local.dash0_alloy_routes` references in
-# k8s-monitoring.tf. Delete this file and those references to remove the feature.
+# k8s-monitoring.tf. Delete this file and point those references back at
+# `local.dash0_routes` (dash0.tf) to remove the feature.
 #
 # Off by default and meaningful only with `dash0_enabled`: a normal or Dash0-only session never
 # installs it. Grafana Cloud's ingestion is untouched either way.
