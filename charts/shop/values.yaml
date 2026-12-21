@@ -176,6 +176,10 @@ frontend:
     periodSeconds: 10
     failureThreshold: 3
 
+  # Browser SDK the frontend starts: `faro` or `dash0`. Explicit; credentials
+  # never select it, and the container refuses to start on any other value.
+  browserSdk: faro
+
   # Faro collector URL/app key are per-environment runtime config, not
   # build-time constants — see apps/frontend/README.md's "Runtime
   # configuration" section. deploy-shop.sh sets faroCollectorUrl from
