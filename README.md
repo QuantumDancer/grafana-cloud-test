@@ -22,7 +22,7 @@ observability products have real problems to surface.
 | `docs/research/` | Primary-source research notes per Grafana Cloud product |
 | `docs/adr/` | Architecture decision records |
 
-Domain glossary: [`CONTEXT.md`](./CONTEXT.md). Full spec and implementation issues:
+Domain glossary: [`GLOSSARY.md`](./GLOSSARY.md). Full spec and implementation issues:
 `.scratch/grafana-cloud-stack/`.
 
 ## Session workflow
