@@ -204,11 +204,12 @@ hostname: shop.rottlr.de
 loadgen:
   enabled: true
 
-  # Fully-qualified, verified to exist on Docker Hub (2026-08-06): the
-  # official grafana/k6 image's `2.1.0` tag — see final report for the
-  # verification evidence. Pinned to a specific version rather than
+  # Fully-qualified, verified to exist on Docker Hub (2026-12-21): the
+  # official grafana/k6 image's `2.4.0` tag. Not below 2.4.0: 2.2.0 and 2.3.x
+  # carry a JavaScript memory leak, which matters for the memory limit
+  # sized below. Pinned to a specific version rather than
   # `:latest`/`:master` so a chart install is reproducible.
-  image: docker.io/grafana/k6:2.1.0
+  image: docker.io/grafana/k6:2.4.0
   pullPolicy: IfNotPresent
 
   # In-cluster target: the backend Service this same chart renders, so no
@@ -251,7 +252,7 @@ browserloop:
   # The `-with-browser` variant ships a bundled Chromium alongside the k6
   # binary — verified to exist on Docker Hub alongside the plain image above
   # (same tag line, `-with-browser` suffix).
-  image: docker.io/grafana/k6:2.1.0-with-browser
+  image: docker.io/grafana/k6:2.4.0-with-browser
   pullPolicy: IfNotPresent
 
   # MUST stay the public hostname, not an in-cluster Service URL: the
