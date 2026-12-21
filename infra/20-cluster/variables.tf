@@ -3,6 +3,7 @@ variable "kubernetes_version" {
   type        = string
   # Keep this on EKS *standard* support (extended support bills the
   # control-plane at a premium) — cheap to bump here since the cluster is
-  # ephemeral anyway. 1.36 released 2026-06-02, standard until 2027-08.
-  default = "1.36"
+  # ephemeral anyway. 1.37 is standard until 2027-12-01 (per
+  # `aws eks describe-cluster-versions`, checked 2026-12-21).
+  default = "1.37"
 }

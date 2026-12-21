@@ -12,13 +12,13 @@ terraform {
     # (`kubernetes = { ... }` instead of `kubernetes { ... }`) — see providers.tf.
     helm = {
       source  = "hashicorp/helm"
-      version = "~> 3.2"
+      version = "~> 3.3"
     }
     # v3 renamed most core resources to a `_v1` suffix (old names deprecated, not removed);
     # this component uses the new names throughout.
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 3.2"
+      version = "~> 3.6"
     }
     # Custom-resource manifests (ClusterIssuer, Gateway, CNPG Cluster, ...) go through
     # kubectl_manifest instead of kubernetes_manifest: the latter validates GroupVersionKind
@@ -26,12 +26,14 @@ terraform {
     # by helm_releases in the same apply (found empirically on first apply).
     kubectl = {
       source  = "alekc/kubectl"
-      version = "~> 2.1"
+      # Floor at 3.0.2: 3.0.0/3.0.1 upgrade v2 state with `wait = null` and then
+      # plan a spurious `+ wait = false` re-apply on every manifest.
+      version = ">= 3.0.2, < 4.0.0"
     }
     # Only used to generate the db-o11y monitoring-user password; see cloudnative-pg.tf.
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.9"
     }
   }
 

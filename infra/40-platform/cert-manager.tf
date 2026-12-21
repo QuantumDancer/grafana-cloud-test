@@ -12,10 +12,10 @@ resource "helm_release" "cert_manager" {
   name       = "cert-manager"
   repository = "https://charts.jetstack.io"
   chart      = "cert-manager"
-  version    = "v1.21.1" # latest as of 2026-08; verified via `helm search repo jetstack/cert-manager`
+  version    = "v1.22.0" # latest as of 2026-12; verified via `helm search repo jetstack/cert-manager`
   namespace  = kubernetes_namespace_v1.cert_manager.metadata[0].name
 
-  # Chart v1.21 gates CRD installation behind this value (default false) rather than the old
+  # Chart v1.21+ gates CRD installation behind this value (default false) rather than the old
   # `installCRDs` flag. Helm provider v3 takes `set` as a list attribute, not a repeatable block.
   set = [
     {

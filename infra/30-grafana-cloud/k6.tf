@@ -1,10 +1,10 @@
 # k6 needs a stack-scoped Grafana service account (NOT a Cloud access
 # policy) to install the App — this is a deviation from the brief, which
 # expected an access-policy/token pair like the SM and Frontend O11y
-# integrations. The provider's own grafana_k6_installation example uses the
-# portal-level cloud_access_policy_token directly (var.grafana_cloud_access_policy_token,
-# already in scope via the "cloud" provider alias) plus a service-account
-# token; there is no separate k6-specific access policy resource.
+# integrations. The installation needs only a service-account token; there is
+# no separate k6-specific access policy resource. (Its former
+# `cloud_access_policy_token` argument is deprecated since provider v4.45 —
+# unused by the k6 Cloud API — and so is omitted here.)
 resource "grafana_cloud_stack_service_account" "k6" {
   provider = grafana.cloud
 
@@ -25,10 +25,9 @@ resource "grafana_cloud_stack_service_account_token" "k6" {
 resource "grafana_k6_installation" "this" {
   provider = grafana.cloud
 
-  cloud_access_policy_token = var.grafana_cloud_access_policy_token
-  stack_id                  = data.grafana_cloud_stack.this.id
-  grafana_sa_token          = grafana_cloud_stack_service_account_token.k6.key
-  grafana_user              = var.grafana_user
+  stack_id         = data.grafana_cloud_stack.this.id
+  grafana_sa_token = grafana_cloud_stack_service_account_token.k6.key
+  grafana_user     = var.grafana_user
 }
 
 # Aliased provider built from the installation's generated token — see

@@ -15,13 +15,23 @@ resource "helm_release" "envoy_gateway" {
   # docker.io/envoyproxy/gateway-helm/gateway-helm).
   repository = "oci://docker.io/envoyproxy"
   chart      = "gateway-helm"
-  version    = "1.8.3" # verified via `helm show chart oci://docker.io/envoyproxy/gateway-helm`
+  version    = "1.10.1" # verified via `helm show chart oci://docker.io/envoyproxy/gateway-helm`
   namespace  = kubernetes_namespace_v1.envoy_gateway_system.metadata[0].name
 
   # `crds.enabled` (default true, left implicit here) installs BOTH the upstream Gateway API CRDs
   # (Gateway, GatewayClass, HTTPRoute, ...) and Envoy Gateway's own CRDs from a bundled `crds`
-  # subchart — verified by inspecting the pulled chart. Nothing else needs to install Gateway API
-  # CRDs separately for this cluster.
+  # subchart — verified by inspecting the pulled chart. That covers a fresh install only: the
+  # subchart ships them from its `crds/` dir, which `helm upgrade` never touches. Before bumping
+  # `version` on a live cluster, apply the new CRDs first (experimental channel, matching what the
+  # chart bundles):
+  #
+  #   helm template eg oci://docker.io/envoyproxy/gateway-crds-helm --version <new> \
+  #     --set crds.gatewayAPI.enabled=true --set crds.gatewayAPI.channel=experimental \
+  #     --set crds.envoyGateway.enabled=true \
+  #     | yq 'select(.kind == "CustomResourceDefinition")' \
+  #     | kubectl apply --server-side --force-conflicts -f -
+  #
+  # TODO: move CRDs to a separately managed release so upgrades don't need this manual step.
 }
 
 # The GatewayClass name/controllerName pair below is Envoy Gateway's own documented default
