@@ -6,8 +6,16 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# shellcheck source=lib/dash0-switches.sh source-path=SCRIPTDIR
+source "${repo_root}/scripts/lib/dash0-switches.sh"
+
 for component in "$repo_root"/infra/*/; do
   name="$(basename "$component")"
+  # DASH0: skip the optional component unless the switch is on.
+  if [[ "$name" == "35-dash0" && "$TF_VAR_dash0_enabled" != "true" ]]; then
+    echo "==> skip ${name} (DASH0_ENABLED is not true)"
+    continue
+  fi
   echo "==> apply ${name}"
   # `init` is idempotent and cheap once providers are cached; running it every time
   # means a fresh clone (or a new component) never needs a manual init step.

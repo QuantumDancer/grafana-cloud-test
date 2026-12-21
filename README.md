@@ -31,7 +31,7 @@ Everything is reproducible from this repo; the cluster is ephemeral and nothing 
 precious.
 
 ```sh
-scripts/start.sh        # ordered tofu applies: network → cluster → grafana-cloud → platform
+scripts/start.sh        # ordered tofu applies: network → cluster → grafana-cloud → (dash0) → platform
 scripts/deploy-shop.sh  # helm-installs the Shop + load generation
 # ... use the stack, watch Grafana Cloud ...
 scripts/stop.sh         # ordered destroys, leaves nothing billing
@@ -42,6 +42,12 @@ left to finish. This matters because the destroy runs in reverse, so the cheap l
 first and the cluster and VPC go last: a session that expires partway through leaves
 exactly the expensive things running. If it blocks, run the `aws sso login` command it
 prints, or override the estimate with `TEARDOWN_EXPECTED_MINUTES=<n> scripts/stop.sh`.
+
+Optional second observability backend: `DASH0_ENABLED=true scripts/start.sh` (and the same on
+`stop.sh`) also applies `infra/35-dash0` and fans every signal Alloy collects out to Dash0 as
+well as Grafana Cloud. Off by default; when off, no Dash0 credentials or component are involved.
+The `spyglass` dataset and the bootstrap admin token are created once by hand in the Dash0 UI
+(see `infra/35-dash0/terraform.tfvars.example`).
 
 Secrets (AWS profile, Grafana Cloud stack slug + tokens, Cloudflare API token) live in
 untracked `*.auto.tfvars` files — see `infra/*/variables.tf` for what each component needs.

@@ -13,6 +13,11 @@ output "shop_hostname" {
   value       = local.shop_hostname
 }
 
+output "dash0_shop_hostname" {
+  description = "Hostname of the Dash0 frontend variant (covered by the Certificate only when dash0_enabled)."
+  value       = local.dash0_shop_hostname
+}
+
 output "cnpg_cluster_name" {
   description = "Name of the CNPG Cluster CR (also the prefix of its generated Service names, e.g. `<name>-rw`)."
   value       = "shop-db"

@@ -17,4 +17,8 @@ locals {
 
   # The public hostname the shop app is exposed on; also the cert-manager Certificate's DNS name.
   shop_hostname = "shop.rottlr.de"
+
+  # Second hostname, only when Dash0 is enabled (the Dash0 frontend variant, #7). Owned by
+  # 35-dash0's `dash0_frontend_hostname`, which also scopes the Web SDK token to it.
+  dash0_shop_hostname = var.dash0_enabled ? local.dash0.frontend_hostname : ""
 }

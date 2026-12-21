@@ -25,7 +25,7 @@ resource "helm_release" "k8s_monitoring" {
       # v4 destinations are a map (name -> config), each entry with a `type`. All three below
       # share one basic-auth password (`destinations_token`) but have per-signal usernames, per
       # 30-grafana-cloud's contract (see data.tf).
-      destinations = {
+      destinations = merge({
         grafanaCloudPrometheus = {
           type = "prometheus"
           url  = local.gc.prometheus_remote_write_url
@@ -58,7 +58,7 @@ resource "helm_release" "k8s_monitoring" {
           logs    = { enabled = true }
           traces  = { enabled = true }
         }
-      }
+      }, local.dash0_destinations)
 
       # Three Alloy instances, split by workload shape rather than lumping everything onto one:
       #  - alloy-metrics: clustered, for the bulk of scrape/watch-based collection.
@@ -78,8 +78,9 @@ resource "helm_release" "k8s_monitoring" {
       }
 
       clusterMetrics = {
-        enabled   = true
-        collector = "alloy-metrics"
+        enabled      = true
+        collector    = "alloy-metrics"
+        destinations = local.dash0_alloy_routes.cluster_metrics
       }
 
       # Scrapes the OpenCost deployed below and keeps its ~25-metric allow-list, which is what
@@ -87,8 +88,9 @@ resource "helm_release" "k8s_monitoring" {
       # `telemetryServices.opencost` is the half that deploys the workload, and the two blocks
       # confusingly both have an `opencost` key underneath them.
       costMetrics = {
-        enabled   = true
-        collector = "alloy-metrics"
+        enabled      = true
+        collector    = "alloy-metrics"
+        destinations = local.dash0_routes.metrics
       }
 
       # Chart v4 never deploys telemetry services implicitly ("no silent deployments"):
@@ -139,17 +141,23 @@ resource "helm_release" "k8s_monitoring" {
         }
       }
 
+      # `clustering` makes the replicas of the clustered alloy-metrics shard event collection
+      # between them. Without it every replica watches and forwards every event: Grafana Cloud's
+      # Loki hid the 2-3x copies by dropping identical lines, Dash0 stored them all.
       clusterEvents = {
-        enabled   = true
-        collector = "alloy-metrics"
+        enabled      = true
+        collector    = "alloy-metrics"
+        clustering   = true
+        destinations = local.dash0_alloy_routes.cluster_events
       }
 
       # Stays enabled by default: it is the only log source for every workload that carries no
       # OTel SDK — Postgres, Alloy itself, cert-manager, the load generator, the browser loop —
       # none of which would cooperate with an opt-in scheme.
       podLogsViaLoki = {
-        enabled   = true
-        collector = "alloy-logs"
+        enabled      = true
+        collector    = "alloy-logs"
+        destinations = local.dash0_alloy_routes.pod_logs
 
         # The one place ADR-0004's "one ingestion path per signal" rule is enforced: a workload
         # that ships its own logs over OTLP declares so with `telemetry.rottlr.de/logs: otlp` on
@@ -193,7 +201,8 @@ resource "helm_release" "k8s_monitoring" {
       }
 
       integrations = {
-        collector = "alloy-singleton"
+        collector    = "alloy-singleton"
+        destinations = local.dash0_routes.metrics_and_logs
         postgresql = {
           instances = [
             {

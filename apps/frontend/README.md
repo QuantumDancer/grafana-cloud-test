@@ -67,8 +67,12 @@ read. Instead:
   `nginxinc/nginx-unprivileged`'s `/docker-entrypoint.d/` startup hooks and
   regenerates `/usr/share/nginx/html/config.js` from environment variables
   every time the container starts, before nginx begins serving:
+  - `BROWSER_SDK` (`faro` default, or `dash0`; anything else aborts startup)
   - `FARO_COLLECTOR_URL` (empty ⇒ Faro disabled)
   - `FARO_APP_KEY`
+  - `DASH0_ENDPOINT`, `DASH0_AUTH_TOKEN` (public `dash0_pk_` token), `DASH0_DATASET`
+    (optional): used only when `BROWSER_SDK=dash0`; an empty endpoint or token
+    means no telemetry and a console warning, never a fallback to Faro
   - `APP_ENVIRONMENT` (default `test`)
   - `FAULTS_ENABLED` (default `true`)
 
