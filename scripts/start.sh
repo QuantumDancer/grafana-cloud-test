@@ -6,8 +6,25 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# DASH0: optional second observability backend (spec #4), off by default. When on, the
+# 35-dash0 component is applied/destroyed with the rest, and 40-platform (told through
+# TF_VAR_dash0_enabled) adds a Dash0 destination. When off, no Dash0 credentials are needed.
+case "${DASH0_ENABLED:-false}" in
+  true) export TF_VAR_dash0_enabled=true ;;
+  false) export TF_VAR_dash0_enabled=false ;;
+  *)
+    echo "ERROR: DASH0_ENABLED must be 'true' or 'false' (got '${DASH0_ENABLED}')." >&2
+    exit 1
+    ;;
+esac
+
 for component in "$repo_root"/infra/*/; do
   name="$(basename "$component")"
+  # DASH0: skip the optional component unless the switch is on.
+  if [[ "$name" == "35-dash0" && "$TF_VAR_dash0_enabled" != "true" ]]; then
+    echo "==> skip ${name} (DASH0_ENABLED is not true)"
+    continue
+  fi
   echo "==> apply ${name}"
   # `init` is idempotent and cheap once providers are cached; running it every time
   # means a fresh clone (or a new component) never needs a manual init step.
