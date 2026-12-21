@@ -2,7 +2,7 @@
 
 Scores: F1, F2, F3, F4. Back to the [index](README.md).
 
-## 1. What each backend offers
+## 1. What each observability backend offers
 
 | Capability | Grafana Cloud | Dash0 |
 |---|---|---|
@@ -60,7 +60,7 @@ TODO(dash0-live): record any App Observability feature without a Dash0 counterpa
 
 ## 4. Onboarding effort
 
-- Both: nothing app-side. The backend exports OTLP to the in-cluster Alloy, which fans out to both backends (one path per signal, ADR-0004).
+- Both: nothing app-side. The backend exports OTLP to the in-cluster Alloy, which fans out to both observability backends (one path per signal, ADR-0004).
 - Dash0: service identity (`spyglass-backend`) carried over unchanged. TODO(dash0-live) to confirm services line up one-to-one.
 - **Surprise:** the backend emits both old and new DB attributes (`database/dup`), so Dash0 may show different names (index caveat).
 
