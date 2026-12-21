@@ -1,2 +1,4 @@
 allowBuilds:
   msw: true
+minimumReleaseAgeExclude:
+  - '@dash0/sdk-web@0.40.0'

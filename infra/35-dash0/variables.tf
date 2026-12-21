@@ -31,3 +31,21 @@ variable "dash0_dataset" {
   type        = string
   default     = "spyglass"
 }
+
+# --- Dash0 frontend variant (#7) ---
+variable "dash0_frontend_hostname" {
+  description = "Hostname of the Dash0 frontend variant; the Web SDK's public token only accepts browser data from it."
+  type        = string
+  default     = "shop-dash0.rottlr.de"
+}
+
+variable "dash0_web_sdk_token" {
+  description = <<-EOT
+    Manual fallback for the Web SDK's public token (dash0_pk_...). Leave empty to have tofu mint
+    one with `dash0_auth_token.web_sdk`; set it (created by hand in Dash0 Settings > Auth Tokens
+    as a public token) only if minting a `spec.kind: public` token through the provider fails.
+  EOT
+  type        = string
+  default     = ""
+  sensitive   = true
+}

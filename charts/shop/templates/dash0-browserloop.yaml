@@ -1,0 +1,53 @@
+{{- if and .Values.dash0Frontend.enabled .Values.browserloop.enabled }}
+# The Dash0 variant's browser loop: same script (the ConfigMap rendered by browserloop.yaml),
+# image and resources as the Faro variant's loop, pointed at the variant's hostname.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-browserloop-dash0
+  labels:
+    {{- include "shop.labels" . | nindent 4 }}
+    app.kubernetes.io/component: browserloop-dash0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: browserloop-dash0
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: browserloop-dash0
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/script: {{ .Values.browserloop.script | sha256sum }}
+    spec:
+      containers:
+        - name: k6-browser
+          image: {{ .Values.browserloop.image }}
+          imagePullPolicy: {{ .Values.browserloop.pullPolicy }}
+          args:
+            - run
+            - /scripts/shop-browser.js
+          env:
+            - name: K6_BROWSER_HEADLESS
+              value: "true"
+            - name: TARGET_URL
+              value: {{ printf "https://%s" .Values.dash0Frontend.hostname | quote }}
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+            - name: dshm
+              mountPath: /dev/shm
+          resources:
+            {{- toYaml .Values.browserloop.resources | nindent 12 }}
+      volumes:
+        - name: script
+          configMap:
+            name: {{ .Release.Name }}-browserloop-script
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+{{- end }}

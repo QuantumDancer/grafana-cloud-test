@@ -17,4 +17,7 @@ locals {
 
   # The public hostname the shop app is exposed on; also the cert-manager Certificate's DNS name.
   shop_hostname = "shop.rottlr.de"
+
+  # Second hostname, only when Dash0 is enabled (the Dash0 frontend variant, #7).
+  dash0_shop_hostname = "shop-dash0.rottlr.de"
 }

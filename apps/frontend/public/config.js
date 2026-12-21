@@ -5,6 +5,9 @@ window.__SPYGLASS_CONFIG__ = {
   browserSdk: 'faro',
   faroCollectorUrl: '',
   faroAppKey: '',
+  dash0Endpoint: '',
+  dash0AuthToken: '',
+  dash0Dataset: '',
   appEnvironment: 'local',
   faultsEnabled: true,
 };
