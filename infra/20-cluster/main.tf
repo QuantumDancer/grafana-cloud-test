@@ -1,6 +1,10 @@
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 21.0"
+  # Exact pin: .terraform.lock.hcl locks providers but not modules, so a range
+  # lets a fresh clone pull a newer module whose provider floor the lock
+  # rejects. No Renovate here (private experiment) - bump by hand, then
+  # `tofu init -upgrade` and commit the lock file alongside.
+  version = "21.30.2"
 
   name               = local.network.name
   kubernetes_version = var.kubernetes_version
