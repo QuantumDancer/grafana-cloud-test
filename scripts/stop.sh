@@ -6,6 +6,18 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# DASH0: optional second observability backend (spec #4), off by default. When on, the
+# 35-dash0 component is applied/destroyed with the rest, and 40-platform (told through
+# TF_VAR_dash0_enabled) adds a Dash0 destination. When off, no Dash0 credentials are needed.
+case "${DASH0_ENABLED:-false}" in
+  true) export TF_VAR_dash0_enabled=true ;;
+  false) export TF_VAR_dash0_enabled=false ;;
+  *)
+    echo "ERROR: DASH0_ENABLED must be 'true' or 'false' (got '${DASH0_ENABLED}')." >&2
+    exit 1
+    ;;
+esac
+
 # How long a full teardown is expected to need. Measured 2026-08-07, but only across the
 # AWS layers with the cluster already drained: EKS control plane 3m, NAT gateway 50s, ~6m
 # end to end. A teardown from a fully live stack is meaningfully slower — it also unwinds
@@ -103,6 +115,25 @@ else
   fi
 fi
 
+# DASH0: the same fail-before-touching-anything rule covers the extra component. Destroying
+# 35-dash0 needs the bootstrap token (it deletes the session's ingest token through the Dash0
+# API); discovering it is missing after 40-platform is already gone is the wrong order. An
+# exported DASH0_AUTH_TOKEN also satisfies the provider, so accept either.
+dash0_state="${repo_root}/infra/35-dash0/terraform.tfstate"
+if [[ "$TF_VAR_dash0_enabled" == "true" ]]; then
+  echo "==> pre-flight: Dash0 credentials"
+  if [[ -z "${DASH0_AUTH_TOKEN:-}" ]] &&
+    ! grep -qs '^[[:space:]]*dash0_auth_token[[:space:]]*=' "${repo_root}"/infra/35-dash0/*.tfvars; then
+    echo "ERROR: DASH0_ENABLED=true but no dash0_auth_token is set in infra/35-dash0/terraform.auto.tfvars" >&2
+    echo "       (and DASH0_AUTH_TOKEN is not exported). Nothing has been destroyed." >&2
+    exit 1
+  fi
+elif grep -qs '"dash0_auth_token"' "$dash0_state"; then
+  echo "WARNING: infra/35-dash0 holds a live ingest token but DASH0_ENABLED is not true, so it" >&2
+  echo "         will NOT be destroyed and the token stays in the Dash0 org. Re-run with" >&2
+  echo "         DASH0_ENABLED=true to clean it up." >&2
+fi
+
 # Collect components in reverse lexical order without relying on `ls` parsing.
 components=()
 for component in "$repo_root"/infra/*/; do
@@ -111,6 +142,11 @@ done
 
 for component in "${components[@]}"; do
   name="$(basename "$component")"
+  # DASH0: skip the optional component unless the switch is on.
+  if [[ "$name" == "35-dash0" && "$TF_VAR_dash0_enabled" != "true" ]]; then
+    echo "==> skip ${name} (DASH0_ENABLED is not true)"
+    continue
+  fi
   echo "==> destroy ${name}"
   tofu -chdir="$component" init -input=false
   tofu -chdir="$component" destroy -input=false -auto-approve

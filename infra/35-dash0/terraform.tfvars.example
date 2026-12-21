@@ -1,0 +1,15 @@
+# Copy to terraform.auto.tfvars (untracked — see .gitignore) and fill in.
+# Only needed for sessions started with DASH0_ENABLED=true; without it this component
+# is skipped entirely.
+
+# Bootstrap admin token, created ONCE by hand in the Dash0 UI (Settings > Auth Tokens)
+# together with the `spyglass` dataset. It must have All permissions (*), All datasets and
+# no signal restriction — a narrower token gets a 403 when creating the ingest token.
+# It is never managed by tofu, so teardown leaves it (and the dataset) alone.
+dash0_auth_token = "dash0_sk_..."
+
+# Optional overrides; the defaults below are this org's (eu-west-1) values.
+# dash0_api_url            = "https://api.eu-west-1.aws.dash0.com"
+# dash0_otlp_grpc_endpoint = "https://ingress.eu-west-1.aws.dash0.com:4317"
+# dash0_otlp_http_endpoint = "https://ingress.eu-west-1.aws.dash0.com"
+# dash0_dataset            = "spyglass"
